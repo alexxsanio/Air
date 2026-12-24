@@ -13,7 +13,7 @@ type SettingKey = keyof ResearchSettings;
 const fields: { key: SettingKey; name: string; unit: string; description: string }[] = [
   { key: "breadth", name: "Search breadth", unit: "results", description: "Number of web results to research." },
   { key: "depth", name: "Search depth", unit: "words / result", description: "Target length of each source summary." },
-  { key: "essayLength", name: "Research essay length", unit: "words", description: "Target length of the synthesized essay." },
+  { key: "essayLength", name: "Research essay length", unit: "words", description: "Target length of the research essay." },
 ];
 
 function Markdown({ children }: { children: string }) {
@@ -174,13 +174,13 @@ export default function Home() {
           </div>
         </form>
         <div ref={output} className="output" aria-busy={busy}>
-          {busy && <div className="loading" role="status"><span className="spinner" aria-hidden="true"/><div><strong>Research in progress</strong><p>Gathering, summarizing, and synthesizing sources. This may take a few minutes.</p></div></div>}
+          {busy && <div className="loading" role="status"><span className="spinner" aria-hidden="true"/><div><strong>Research in progress</strong><p>Gathering and summarizing sources. This may take a few minutes.</p></div></div>}
           {error && <div className="error" role="alert">{error}</div>}
           {result && <section className="essay" aria-label="Research essay">
             <div className="essay-top"><span className="eyebrow">Research essay</span>{result.summary && <button type="button" className="text-button" onClick={copyEssay}>{copied ? "Copied!" : "Copy essay"}</button>}</div>
             <h2>{result.search_term}</h2>
             <div className="essay-meta">{result.summarized_count} of {result.result_count} sources summarized{result.summary && ` · ${result.summary.trim().split(/\s+/).filter(Boolean).length.toLocaleString("en-US")} words`}</div>
-            {result.summary ? <Markdown>{result.summary}</Markdown> : <p>No synthesized essay was returned. Review the source results below or try another query.</p>}
+            {result.summary ? <Markdown>{result.summary}</Markdown> : <p>No summarized essay was returned. Review the source results below or try another query.</p>}
           </section>}
           <Sources sources={result?.results || partial} />
         </div>

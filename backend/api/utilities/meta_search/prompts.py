@@ -420,7 +420,7 @@ def summarize_text(
             "stream": False,
             "options": {
                 "temperature": 0.1,
-                "num_predict": word_count * 3
+                "num_predict": word_count
             }
         },
         timeout=180

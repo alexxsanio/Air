@@ -3,8 +3,73 @@ from bs4 import BeautifulSoup
 
 from ddgs import DDGS
 
-from .meta_search.prompts import summarize_text
+from .meta_search.prompts import SYSTEM_PROMPT, build_prompt_meta, summarize_text
 from .meta_search.synthesis_essay import SynthesisAgent
+import os
+from time import perf_counter
+
+
+OLLAMA_URL = os.getenv(
+    "OLLAMA_URL",
+    "http://localhost:11434"
+)
+
+OLLAMA_MODEL = os.getenv(
+    "OLLAMA_MODEL",
+    "llama3.2"
+)
+
+def generate_summary(
+    prompt: str,
+    system_prompt: str,
+    max_tokens: int,
+    model: str = OLLAMA_MODEL
+) -> str:
+
+    start = perf_counter()
+
+    response = requests.post(
+        f"{OLLAMA_URL}/api/generate",
+        json={
+            "model": model,
+            "system": system_prompt,
+            "prompt": prompt,
+            "stream": False,
+            "keep_alive": "30m",
+            "options": {
+                "temperature": 0.1,
+                "num_predict": max_tokens,
+                "num_ctx": 8192
+            }
+        },
+        timeout=(5, 120)
+    )
+
+    response.raise_for_status()
+
+    data = response.json()
+
+    evaluation_duration = (
+        data.get("eval_duration", 0) / 1e9
+    )
+
+    tokens_generated = data.get("eval_count", 0)
+
+    tokens_per_second = (
+        tokens_generated / evaluation_duration
+        if evaluation_duration > 0
+        else 0
+    )
+
+    print({
+        "model": model,
+        "input_tokens": data.get("prompt_eval_count"),
+        "output_tokens": tokens_generated,
+        "tokens_per_second": round(tokens_per_second, 2),
+        "execution_time": round(perf_counter() - start, 2)
+    })
+
+    return data["response"].strip()
 
 def web_search(query: str, k: int = 10) -> list[dict]:
     return list(DDGS().text(
@@ -32,7 +97,9 @@ def summarize_result(result: dict, token_length: int = 100) -> str:
 def summarize_results(search_term: str, 
                       sub_summaries: list[str],
                       sub_summary_tokens: int = 150,
-                      max_summary_tokens: int = 1000) -> str:
+                      max_summary_tokens: int = 1000,
+                      model: str = OLLAMA_MODEL
+                    ) -> str:
     """AI summary of one webpage.
     Args:
         search_term (str): The search term used to find the webpage.
@@ -42,16 +109,22 @@ def summarize_results(search_term: str,
     Returns:
         str: A text summary of the webpage."""
 
-    agent = SynthesisAgent()
-
-    summary = agent.summarize(
+    if not sub_summaries:
+            return "Insufficient information."
+    
+    prompt = build_prompt_meta(
         search_term=search_term,
         sub_summaries=sub_summaries,
         sub_summary_tokens=sub_summary_tokens,
         max_summary_tokens=max_summary_tokens
     )
 
-    return summary
+    return generate_summary(
+        prompt=prompt,
+        system_prompt=SYSTEM_PROMPT,
+        max_tokens=max_summary_tokens,
+        model=model
+    )
 
 
 def extract_webpage_text(url: str) -> str:
