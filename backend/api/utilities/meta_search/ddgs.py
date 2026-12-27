@@ -4,7 +4,7 @@ from threading import BoundedSemaphore
 from time import perf_counter
 import logging
 
-from backend.api.utilities.meta_search.prompts import summarize_text
+from .prompts import summarize_text
 
 from .exceptions import SearchFailure, SynthesisFailure
 
@@ -26,18 +26,26 @@ def search_and_summarize(
 ) -> dict:
 
     start = perf_counter()
+    print("[START] search_and_summarize", flush=True)
+
+    print(f"[SEARCHING] {search_term}", flush=True)
 
     try:
         results = web_search(search_term, k)
 
     except Exception as exc:
         raise SearchFailure(
-            "Unable to retrieve search results."
+            "Try again."
         ) from exc
 
     search_time = perf_counter() - start
 
+    print(f"[SEARCH COMPLETED] {len(results)} results", flush=True)
+    print(results, flush=True)
+
     def process_result(result: dict) -> dict:
+
+        print("[PROCESS_RESULT CALLED]", flush=True)
 
         url = result.get("href") or result.get("url")
 
@@ -63,20 +71,20 @@ def search_and_summarize(
                     sub_summary_tokens
                 )
 
-            if not summary or (
-                summary.strip().lower().rstrip(".")
-                == "insufficient information"
-            ):
-                raise ValueError("Insufficient source information.")
+                if not summary or (
+                    summary.strip().lower().rstrip(".")
+                    == "insufficient information"
+                ):
+                    raise ValueError("Insufficient source information.")
 
-            print(f"[COMPLETED] {url}")
+                print(f"[COMPLETED] {url}")
 
-            return {
-                **result,
-                "summary": summary,
-                "status": "ok",
-                "error": None
-            }
+                return {
+                    **result,
+                    "summary": summary,
+                    "status": "ok",
+                    "error": None
+                }
 
         except Exception as exc:
 

@@ -14,10 +14,10 @@ router = APIRouter(tags=["Search"])
 
 
 class SearchRequest(BaseModel):
-    search_term: str = Field(min_length=1, max_length=500)
-    k: int = Field(default=5, ge=1, le=10)
-    sub_summary_tokens: int = Field(default=150, ge=30, le=500)
-    max_summary_tokens: int = Field(default=800, ge=30, le=2000)
+    search_term: str = Field(min_length=1, max_length=1200)
+    k: int = Field(default=5, ge=1, le=50)
+    sub_summary_tokens: int = Field(default=800, ge=30, le=1000)
+    max_summary_tokens: int = Field(default=2000, ge=30, le=4000)
 
 
 @router.post("/meta_search")

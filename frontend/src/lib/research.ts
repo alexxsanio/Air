@@ -45,13 +45,13 @@ export type MetaSearchResponse = {
 };
 
 export const DEFAULT_SETTINGS: ResearchSettings = {
-  breadth: 5, depth: 110, essayLength: 600,
+  breadth: 5, depth: 400, essayLength: 1000,
 };
 
 export const LIMITS = {
-  breadth: { min: 1, max: 10 },
-  depth: { min: 25, max: 375 },
-  essayLength: { min: 25, max: 1500 },
+  breadth: { min: 1, max: 25 },
+  depth: { min: 25, max: 800 },
+  essayLength: { min: 25, max: 3000 },
 };
 
 export function wordsToTokens(words: number): number {
@@ -83,8 +83,8 @@ export function isSearchRequest(value: unknown): value is SearchRequest {
   const integerIn = (v: unknown, min: number, max: number) =>
     typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
   return typeof data.search_term === "string" && data.search_term.trim().length > 0 &&
-    data.search_term.length <= 500 && integerIn(data.k, 1, 10) &&
-    integerIn(data.sub_summary_tokens, 30, 500) && integerIn(data.max_summary_tokens, 30, 2000);
+    data.search_term.length <= 500 && integerIn(data.k, 1, 50) &&
+    integerIn(data.sub_summary_tokens, 30, 1000) && integerIn(data.max_summary_tokens, 30, 4000);
 }
 
 export function safeSourceUrl(value: string): string | undefined {

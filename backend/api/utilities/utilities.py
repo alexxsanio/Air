@@ -71,13 +71,41 @@ def generate_summary(
 
     return data["response"].strip()
 
+
+def shorten_text(text: str, max_length: int) -> str:
+    """Shorten text to a maximum length, preserving whole words.
+    Args:
+        text (str): The input text to shorten.
+        max_length (int): The maximum length of the shortened text.
+    Returns:
+        str: The shortened text, with an ellipsis if it was truncated."""
+    if len(text) <= max_length:
+        return text
+
+    shortened = text[:max_length].rsplit(" ", 1)[0]
+    return shortened + "..." if shortened else text[:max_length] + "..."
+
+
 def web_search(query: str, k: int = 10) -> list[dict]:
-    return list(DDGS().text(
+    results = list(DDGS().text(
         query=query,
         max_results=k,
         backend="google,bing,brave,duckduckgo,yahoo"
     ))
 
+    if len(results) == 0:
+        return False
+
+    results = [
+         { 
+            **result,
+            "body": shorten_text(result.get("body", ""), 400)
+        }
+            for result in results
+    ]
+
+    return results
+    
 
 def summarize_result(result: dict, token_length: int = 100) -> str:
     """AI summary of one webpage of google search result.
