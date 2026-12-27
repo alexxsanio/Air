@@ -1,4 +1,4 @@
-# air
+# Air
 
 `air` is an education platform that distills online liberal arts and technical contents and organizes local learning groups. It    
 - ethically searches the web for a variety of focused materials like google href, open sourced webpages, online open-sourced courses and returns a research essay of designated length with a list of short result summaries    
