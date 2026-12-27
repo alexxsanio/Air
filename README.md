@@ -1,11 +1,13 @@
-# pool
+# Air
 
-pool is an education platform that distills online liberal arts and technical contents and organizes local learning groups. It    
+`Air` is an education platform that distills online liberal arts and technical contents and organizes local learning groups. It    
 - ethically searches the web for a variety of focused materials like google href, open sourced webpages, online open-sourced courses and returns a research essay of designated length with a list of short result summaries    
 - download open-sourced courses from a selection of sites and provide a course plan    
 - and, condense the materials from open knowledge pages like [About Doughnut Economics](https://doughnuteconomics.org/about-doughnut-economics)        
 
 https://github.com/user-attachments/assets/5c6366ae-97ba-4a22-a483-6335885d6f75
+
+Demo: https://youtu.be/6HNsDd_KQFY
 
 ---
 
