@@ -136,7 +136,7 @@ export default function Home() {
 
   return (
     <main>
-      <header className="site-header"><div className="header-inner"><div className="brand"><span className="brand-symbol" aria-hidden="true">♓︎</span> pool</div><span className="header-label">Meta web research</span></div></header>
+      <header className="site-header"><div className="header-inner"><div className="brand"><span className="brand-symbol" aria-hidden="true">♊︎</span> Air</div><span className="header-label">Meta web research</span></div></header>
       <div className="workspace">
         <section className="intro">
           <h1>What are you curious about?</h1>
@@ -184,7 +184,7 @@ export default function Home() {
           </section>}
           <Sources sources={result?.results || partial} />
         </div>
-        <footer>pool <span>·</span> Review source material before relying on generated conclusions.</footer>
+        <footer>Air <span>·</span> Review source material before relying on generated conclusions.</footer>
       </div>
     </main>
   );
